@@ -1,0 +1,182 @@
+class Solution {
+
+ 
+
+    public ArrayList<Integer> shortestPath(
+
+        ArrayList<ArrayList<ArrayList<Integer>>> adj,
+
+        int src, int dest) {
+
+ 
+
+        int n = adj.size();
+
+ 
+
+        int[] dist = new int[n + 1];
+
+        int[] reverseDist = new int[n + 1];
+
+ 
+
+        Arrays.fill(dist, Integer.MAX_VALUE);
+
+        Arrays.fill(reverseDist, Integer.MAX_VALUE);
+
+ 
+
+        // Dijkstra from source
+
+        dijkstra(adj, src, dist);
+
+ 
+
+        // Dijkstra from destination
+
+        dijkstra(adj, dest, reverseDist);
+
+ 
+
+        ArrayList<Integer> ans = new ArrayList<>();
+
+ 
+
+        if (dist[dest] == Integer.MAX_VALUE) {
+
+            ans.add(-1);
+
+            return ans;
+
+        }
+
+ 
+
+        int current = src;
+
+        ans.add(current);
+
+ 
+
+        // Construct lexicographically smallest shortest path
+
+        while (current != dest) {
+
+ 
+
+            int next = Integer.MAX_VALUE;
+
+ 
+
+            for (ArrayList<Integer> edge : adj.get(current - 1)) {
+
+ 
+
+                int v = edge.get(0);
+
+                int w = edge.get(1);
+
+ 
+
+                if (reverseDist[v] != Integer.MAX_VALUE &&
+
+                    dist[current] + w + reverseDist[v] == dist[dest]) {
+
+ 
+
+                    next = Math.min(next, v);
+
+                }
+
+            }
+
+ 
+
+            current = next;
+
+            ans.add(current);
+
+        }
+
+ 
+
+        return ans;
+
+    }
+
+ 
+
+    void dijkstra(
+
+        ArrayList<ArrayList<ArrayList<Integer>>> adj,
+
+        int src,
+
+        int[] dist) {
+
+ 
+
+        PriorityQueue<int[]> pq = new PriorityQueue<>(
+
+            (a, b) -> Integer.compare(a[1], b[1])
+
+        );
+
+ 
+
+        dist[src] = 0;
+
+        pq.offer(new int[]{src, 0});
+
+ 
+
+        while (!pq.isEmpty()) {
+
+ 
+
+            int[] curr = pq.poll();
+
+ 
+
+            int u = curr[0];
+
+            int d = curr[1];
+
+ 
+
+            if (d != dist[u]) {
+
+                continue;
+
+            }
+
+ 
+
+            for (ArrayList<Integer> edge : adj.get(u - 1)) {
+
+ 
+
+                int v = edge.get(0);
+
+                int w = edge.get(1);
+
+ 
+
+                if (d + w < dist[v]) {
+
+ 
+
+                    dist[v] = d + w;
+
+                    pq.offer(new int[]{v, dist[v]});
+
+                }
+
+            }
+
+        }
+
+    }
+
+}
+
